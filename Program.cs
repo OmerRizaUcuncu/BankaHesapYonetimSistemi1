@@ -10,7 +10,7 @@ namespace BankaHesapYonetimSistemi
     {
         static void Main(string[] args)
         {
-            Console.WriteLine("=== 3-7. GÜN MODEL SINIFLARI TESTİ ===");
+            Console.WriteLine("===  Banka Hesap Yönetim Sistemi Testi ===");
             Console.WriteLine();
 
             // 1) Müşteriler ve 3 farklı hesap türü
