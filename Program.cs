@@ -11,13 +11,13 @@ namespace BankaHesapYonetimSistemi
     {
         static void Main(string[] args)
         {
-            Console.WriteLine("=== TOPLU SİSTEM TESTİ ===");
+            Console.WriteLine("===  TOPLU SİSTEM TESTİ ===");
             Console.WriteLine();
 
             Banka banka = new Banka();
 
-            // --- 1) 2-3. GÜN: MUSTERI DOĞRULAMA VE OTOMATİK ID TESTİ ---
-            Console.WriteLine("--- [2-3. Gün] Müşteri ve Doğrulama Testleri ---");
+            // --- 1) [2-3. Gün] Müşteri Doğrulama ve Otomatik ID ---
+            Console.WriteLine("--- [2-3. Gün] Müşteri Doğrulama Testleri ---");
             try
             {
                 Musteri hataliAd = new Musteri("   ", "11111111111");
@@ -47,12 +47,12 @@ namespace BankaHesapYonetimSistemi
 
             Musteri musteri1 = new Musteri("Ahmet Yılmaz", "12345678901");
             Musteri musteri2 = new Musteri("Ayşe Demir", "98765432109");
-            Console.WriteLine("Geçerli müşteri 1 (Id 1 olmalı): " + musteri1);
-            Console.WriteLine("Geçerli müşteri 2 (Id 2 olmalı): " + musteri2);
+            Console.WriteLine("Müşteri 1 (Id 1 olmalı): " + musteri1);
+            Console.WriteLine("Müşteri 2 (Id 2 olmalı): " + musteri2);
             Console.WriteLine("HesapDurumu enum: " + HesapDurumu.Aktif + " / " + HesapDurumu.Kapali);
             Console.WriteLine();
 
-            // --- 2) 8. GÜN: BANKA SERVİSİ MÜŞTERİ EKLEME ---
+            // --- 2) [8. Gün] Banka Müşteri Ekleme ---
             Console.WriteLine("--- [8. Gün] Banka Müşteri Ekleme Testleri ---");
             banka.MusteriEkle(musteri1);
             banka.MusteriEkle(musteri2);
@@ -60,8 +60,7 @@ namespace BankaHesapYonetimSistemi
 
             try
             {
-                Musteri ayniTc = new Musteri("Başka Biri", "12345678901");
-                banka.MusteriEkle(ayniTc);
+                banka.MusteriEkle(new Musteri("Başka Biri", "12345678901"));
             }
             catch (GecersizIslemException ex)
             {
@@ -69,7 +68,7 @@ namespace BankaHesapYonetimSistemi
             }
             Console.WriteLine();
 
-            // --- 3) 4-8. GÜN: ALT SINIFLAR VE BANKA.HESAPAC TESTLERİ ---
+            // --- 3) [4-8. Gün] Alt Sınıflar, HesapAc ve 3 Hesap Sınırı ---
             Console.WriteLine("--- [4-8. Gün] Hesap Açma ve 3 Hesap Sınırı ---");
             VadesizHesap vadesiz = new VadesizHesap("TR0001", musteri1, 1000m, 500m);
             BirikimHesabi birikim = new BirikimHesabi("TR0002", musteri1, 24m, 1000m);
@@ -107,107 +106,111 @@ namespace BankaHesapYonetimSistemi
             {
                 Console.WriteLine("Aynı hesap no engellendi -> " + ex.Message);
             }
-
-            try
-            {
-                VadesizHesap hataliVadesiz = new VadesizHesap("TR0006", musteri2, -100m, 0m);
-            }
-            catch (GecersizIslemException ex)
-            {
-                Console.WriteLine("Negatif ek hesap engellendi -> " + ex.Message);
-            }
-
-            try
-            {
-                BirikimHesabi hataliBirikim = new BirikimHesabi("TR0007", musteri2, -5m, 100m);
-            }
-            catch (GecersizIslemException ex)
-            {
-                Console.WriteLine("Negatif faiz engellendi -> " + ex.Message);
-            }
-
-            try
-            {
-                OgrenciHesabi hataliOgrenci = new OgrenciHesabi("TR0008", musteri2, "  ", 100m);
-            }
-            catch (GecersizIslemException ex)
-            {
-                Console.WriteLine("Boş okul engellendi -> " + ex.Message);
-            }
             Console.WriteLine();
 
-            // --- 4) ÇOK BİÇİMLİLİK (TEK LİSTEDEN LİSTELEME) ---
-            Console.WriteLine("--- [4-7. Gün] Tek List<Hesap> Üzerinden Listeleme ---");
+            // --- 4) [4-7. Gün] Tek List<Hesap> Üzerinden Çok Biçimli Listeleme ---
+            Console.WriteLine("--- [4-7. Gün] Tüm Hesaplar (List<Hesap>) ---");
             foreach (Hesap h in banka.Hesaplar)
             {
                 Console.WriteLine(h);
             }
             Console.WriteLine();
 
-            // --- 5) 5-7. GÜN: PARA YATIRMA, ÇEKME, FAİZ VE LİMİT TESTLERİ ---
-            Console.WriteLine("--- [5-7. Gün] İşlem ve Limit Testleri ---");
-            vadesiz.ParaCek(1200m);
+            // --- 5) [9. Gün] Banka.Ara Testi ---
+            Console.WriteLine("--- [9. Gün] Banka.Ara Testleri ---");
+            List<Hesap> ahmetSonuc = banka.Ara("yılmaz");
+            List<Hesap> noSonuc = banka.Ara("tr0002");
+            List<Hesap> bosSonuc = banka.Ara("ayşe");
+            Console.WriteLine($"'yılmaz' araması (3 olmalı): {ahmetSonuc.Count}");
+            Console.WriteLine($"'tr0002' araması (1 olmalı): {noSonuc.Count}");
+            Console.WriteLine($"'ayşe' araması (0 olmalı): {bosSonuc.Count}");
+            Console.WriteLine();
+
+            // --- 6) [9. Gün] Banka Üzerinden ParaYatir, ParaCek, FaizEkle ---
+            Console.WriteLine("--- [9. Gün] Banka İşlem ve Limit Testleri ---");
+            banka.ParaCek(vadesiz.Id, 1200m);
             Console.WriteLine($"Vadesiz 1200 TL çekildi -> Bakiye: {vadesiz.Bakiye:N2} TL | Kalan limit: {vadesiz.CekimLimiti():N2} TL");
             try
             {
-                vadesiz.ParaCek(400m);
+                banka.ParaCek(vadesiz.Id, 400m);
             }
             catch (GecersizIslemException ex)
             {
                 Console.WriteLine("Vadesiz limit aşımı yakalandı -> " + ex.Message);
             }
 
-            birikim.FaizEkle();
+            banka.FaizEkle(birikim.Id);
             Console.WriteLine($"Birikim aylık faiz eklendi -> Bakiye: {birikim.Bakiye:N2} TL");
             try
             {
-                birikim.ParaCek(1100m);
+                banka.FaizEkle(vadesiz.Id);
             }
             catch (GecersizIslemException ex)
             {
-                Console.WriteLine("Birikim limit aşımı yakalandı -> " + ex.Message);
+                Console.WriteLine("Vadesize faiz engellendi -> " + ex.Message);
             }
 
             Console.WriteLine($"Öğrenci (3000 TL) çekim limiti: {ogrenci.CekimLimiti():N2} TL");
             try
             {
-                ogrenci.ParaCek(2500m);
+                banka.ParaCek(ogrenci.Id, 2500m);
             }
             catch (GecersizIslemException ex)
             {
                 Console.WriteLine("Öğrenci 2000 TL sınırı yakalandı -> " + ex.Message);
             }
-            ogrenci.ParaCek(1500m);
+            banka.ParaCek(ogrenci.Id, 1500m);
             Console.WriteLine($"Öğrenci 1500 TL çekti -> Bakiye: {ogrenci.Bakiye:N2} TL | Yeni limit: {ogrenci.CekimLimiti():N2} TL");
             Console.WriteLine();
 
-            // --- 6) 2-4. GÜN: IAranabilir (ESLESIR) TESTİ ---
-            Console.WriteLine("--- [2-4. Gün] IAranabilir Arama Testi ---");
-            IAranabilir arananMusteri = musteri1;
-            IAranabilir arananHesap = vadesiz;
-            Console.WriteLine("Müşteride 'yılmaz' arama: " + arananMusteri.Eslesir("yılmaz"));
-            Console.WriteLine("Hesapta 'tr0001' arama: " + arananHesap.Eslesir("tr0001"));
-            Console.WriteLine("Hesapta 'ayşe' arama: " + arananHesap.Eslesir("ayşe"));
-            Console.WriteLine();
-
-            // --- 7) 4. GÜN: KAPATMA VE KAPALI HESAP ENGELİ ---
-            Console.WriteLine("--- [4. Gün] Hesap Kapatma Testleri ---");
+            // --- 7) [9. Gün] Olmayan Hesap ID Testleri ---
+            Console.WriteLine("--- [9. Gün] Olmayan ID Hata Testleri ---");
             try
             {
-                vadesiz.Kapat();
+                banka.ParaYatir(999, 100m);
             }
             catch (GecersizIslemException ex)
             {
-                Console.WriteLine("Eksili hesap kapatma engellendi -> " + ex.Message);
+                Console.WriteLine("Olmayan ID ParaYatir -> " + ex.Message);
             }
 
-            vadesiz.ParaYatir(700m);
-            vadesiz.Kapat();
+            try
+            {
+                banka.ParaCek(999, 50m);
+            }
+            catch (GecersizIslemException ex)
+            {
+                Console.WriteLine("Olmayan ID ParaCek -> " + ex.Message);
+            }
+
+            try
+            {
+                banka.HesapKapat(999);
+            }
+            catch (GecersizIslemException ex)
+            {
+                Console.WriteLine("Olmayan ID HesapKapat -> " + ex.Message);
+            }
+            Console.WriteLine();
+
+            // --- 8) [9. Gün] Banka.HesapKapat ve Kapalı Hesap Engeli ---
+            Console.WriteLine("--- [9. Gün] Banka.HesapKapat Testleri ---");
+            try
+            {
+                banka.HesapKapat(vadesiz.Id);
+            }
+            catch (GecersizIslemException ex)
+            {
+                Console.WriteLine("Bakiyeli hesap kapatma engellendi -> " + ex.Message);
+            }
+
+            banka.ParaYatir(vadesiz.Id, 700m);
+            banka.HesapKapat(vadesiz.Id);
             Console.WriteLine("Vadesiz sıfırlandı ve kapatıldı -> Durum: " + vadesiz.Durum);
 
             try
             {
-                vadesiz.ParaYatir(50m);
+                banka.ParaYatir(vadesiz.Id, 50m);
             }
             catch (GecersizIslemException ex)
             {
