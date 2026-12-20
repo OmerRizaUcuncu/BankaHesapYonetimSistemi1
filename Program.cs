@@ -11,7 +11,7 @@ namespace BankaHesapYonetimSistemi
     {
         static void Main(string[] args)
         {
-            Console.WriteLine("===  TOPLU SİSTEM TESTİ ===");
+            Console.WriteLine("=== 1 - 10. GÜN TOPLU SİSTEM TESTİ ===");
             Console.WriteLine();
 
             Banka banka = new Banka();
@@ -73,15 +73,17 @@ namespace BankaHesapYonetimSistemi
             VadesizHesap vadesiz = new VadesizHesap("TR0001", musteri1, 1000m, 500m);
             BirikimHesabi birikim = new BirikimHesabi("TR0002", musteri1, 24m, 1000m);
             OgrenciHesabi ogrenci = new OgrenciHesabi("TR0003", musteri1, "KMÜ", 3000m);
+            VadesizHesap ayseHesap = new VadesizHesap("TR0004", musteri2, 500m, 2000m);
 
             banka.HesapAc(vadesiz);
             banka.HesapAc(birikim);
             banka.HesapAc(ogrenci);
-            Console.WriteLine($"Toplam hesap (3 olmalı): {banka.Hesaplar.Count} | Ahmet'in hesap sayısı: {musteri1.Hesaplar.Count}");
+            banka.HesapAc(ayseHesap);
+            Console.WriteLine($"Toplam hesap (4 olmalı): {banka.Hesaplar.Count} | Ahmet: {musteri1.Hesaplar.Count} | Ayşe: {musteri2.Hesaplar.Count}");
 
             try
             {
-                banka.HesapAc(new VadesizHesap("TR0004", musteri1, 500m, 0m));
+                banka.HesapAc(new VadesizHesap("TR0005", musteri1, 500m, 0m));
             }
             catch (GecersizIslemException ex)
             {
@@ -91,7 +93,7 @@ namespace BankaHesapYonetimSistemi
             try
             {
                 Musteri kayitsiz = new Musteri("Kayıtsız Kişi", "55566677788");
-                banka.HesapAc(new VadesizHesap("TR0005", kayitsiz, 500m, 100m));
+                banka.HesapAc(new VadesizHesap("TR0006", kayitsiz, 500m, 100m));
             }
             catch (GecersizIslemException ex)
             {
@@ -118,15 +120,12 @@ namespace BankaHesapYonetimSistemi
 
             // --- 5) [9. Gün] Banka.Ara Testi ---
             Console.WriteLine("--- [9. Gün] Banka.Ara Testleri ---");
-            List<Hesap> ahmetSonuc = banka.Ara("yılmaz");
-            List<Hesap> noSonuc = banka.Ara("tr0002");
-            List<Hesap> bosSonuc = banka.Ara("ayşe");
-            Console.WriteLine($"'yılmaz' araması (3 olmalı): {ahmetSonuc.Count}");
-            Console.WriteLine($"'tr0002' araması (1 olmalı): {noSonuc.Count}");
-            Console.WriteLine($"'ayşe' araması (0 olmalı): {bosSonuc.Count}");
+            Console.WriteLine($"'yılmaz' araması (3 olmalı): {banka.Ara("yılmaz").Count}");
+            Console.WriteLine($"'tr0002' araması (1 olmalı): {banka.Ara("tr0002").Count}");
+            Console.WriteLine($"'ayşe' araması (1 olmalı): {banka.Ara("ayşe").Count}");
             Console.WriteLine();
 
-            // --- 6) [9. Gün] Banka Üzerinden ParaYatir, ParaCek, FaizEkle ---
+            // --- 6) [9. Gün] ParaYatir, ParaCek, FaizEkle ve Limitler ---
             Console.WriteLine("--- [9. Gün] Banka İşlem ve Limit Testleri ---");
             banka.ParaCek(vadesiz.Id, 1200m);
             Console.WriteLine($"Vadesiz 1200 TL çekildi -> Bakiye: {vadesiz.Bakiye:N2} TL | Kalan limit: {vadesiz.CekimLimiti():N2} TL");
@@ -193,7 +192,7 @@ namespace BankaHesapYonetimSistemi
             }
             Console.WriteLine();
 
-            // --- 8) [9. Gün] Banka.HesapKapat ve Kapalı Hesap Engeli ---
+            // --- 8) [9. Gün] HesapKapat ve Kapalı Hesap Engeli ---
             Console.WriteLine("--- [9. Gün] Banka.HesapKapat Testleri ---");
             try
             {
@@ -216,9 +215,13 @@ namespace BankaHesapYonetimSistemi
             {
                 Console.WriteLine("Kapalı hesaba yatırma engellendi -> " + ex.Message);
             }
+            Console.WriteLine();
+
+            // --- 9) [10. Gün] Müşteri Bakiye ve Toplam Mevduat Raporu ---
+            Console.WriteLine(banka.MusteriBakiyeRaporu());
 
             Console.WriteLine();
-            Console.WriteLine("===  TÜM TESTLER TAMAMLANDI ===");
+            Console.WriteLine("=== 1 - 10. GÜN TÜM TESTLER TAMAMLANDI ===");
             Console.ReadLine();
         }
     }

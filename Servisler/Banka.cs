@@ -116,6 +116,37 @@ namespace BankaHesapYonetimSistemi.Servisler
             birikimHesabi.FaizEkle();
         }
 
+        // 10. GÜN: Müşteri bazlı toplam bakiye ve bankanın toplam mevduat raporu
+        public string MusteriBakiyeRaporu()
+        {
+            if (_musteriler.Count == 0)
+            {
+                return "Bankada kayıtlı müşteri bulunmamaktadır.";
+            }
+
+            string rapor = "=== MÜŞTERİ BAKİYE RAPORU ===\n";
+            decimal toplamMevduat = 0;
+
+            foreach (Musteri musteri in _musteriler)
+            {
+                decimal musteriToplamBakiye = 0;
+
+                foreach (Hesap hesap in musteri.Hesaplar)
+                {
+                    musteriToplamBakiye += hesap.Bakiye;
+                }
+
+                toplamMevduat += musteriToplamBakiye;
+
+                rapor += $"[Müşteri #{musteri.Id}] {musteri.AdSoyad} | Hesap Sayısı: {musteri.Hesaplar.Count} | Toplam Bakiye: {musteriToplamBakiye:N2} TL\n";
+            }
+
+            rapor += "-----------------------------------\n";
+            rapor += $"Bankanın Toplam Mevduatı: {toplamMevduat:N2} TL";
+
+            return rapor;
+        }
+
         private Musteri MusteriBul(int musteriId)
         {
             foreach (Musteri m in _musteriler)
