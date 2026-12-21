@@ -1,6 +1,5 @@
 ﻿using System;
 using System.Collections.Generic;
-using BankaHesapYonetimSistemi.Arayuzler;
 using BankaHesapYonetimSistemi.Hatalar;
 using BankaHesapYonetimSistemi.Modeller;
 using BankaHesapYonetimSistemi.Servisler;
@@ -11,218 +10,325 @@ namespace BankaHesapYonetimSistemi
     {
         static void Main(string[] args)
         {
-            Console.WriteLine("=== 1 - 10. GÜN TOPLU SİSTEM TESTİ ===");
-            Console.WriteLine();
-
             Banka banka = new Banka();
 
-            // --- 1) [2-3. Gün] Müşteri Doğrulama ve Otomatik ID ---
-            Console.WriteLine("--- [2-3. Gün] Müşteri Doğrulama Testleri ---");
-            try
+            // 11. Gün: Program açıldığında örnek müşteri ve hesapları otomatik yükle
+            OrnekVerileriYukle(banka);
+
+            bool devam = true;
+
+            while (devam)
             {
-                Musteri hataliAd = new Musteri("   ", "11111111111");
+                Console.Clear();
+                Console.WriteLine("==========================================");
+                Console.WriteLine("     BANKA VE HESAP YÖNETİM SİSTEMİ       ");
+                Console.WriteLine("==========================================");
+                Console.WriteLine("1 - Müşteri Ekle");
+                Console.WriteLine("2 - Hesap Aç");
+                Console.WriteLine("3 - Müşterileri Listele");
+                Console.WriteLine("4 - Tüm Hesapları Listele");
+                Console.WriteLine("5 - Hesap Ara (Ad, TC veya Hesap No)");
+                Console.WriteLine("6 - Para Yatır");
+                Console.WriteLine("7 - Para Çek");
+                Console.WriteLine("8 - Hesap Kapat");
+                Console.WriteLine("9 - Birikim Hesabına Faiz Ekle");
+                Console.WriteLine("R - Müşteri Bakiye Raporu");
+                Console.WriteLine("0 - Çıkış");
+                Console.WriteLine("==========================================");
+                Console.Write("Seçiminiz: ");
+
+                string secim = Console.ReadLine()?.Trim().ToUpper();
+                Console.WriteLine();
+
+                try
+                {
+                    switch (secim)
+                    {
+                        case "1":
+                            MusteriEkleEkrani(banka);
+                            break;
+                        case "2":
+                            HesapAcEkrani(banka);
+                            break;
+                        case "3":
+                            MusterileriListele(banka);
+                            break;
+                        case "4":
+                            HesaplariListele(banka);
+                            break;
+                        case "5":
+                            HesapAraEkrani(banka);
+                            break;
+                        case "6":
+                            ParaYatirEkrani(banka);
+                            break;
+                        case "7":
+                            ParaCekEkrani(banka);
+                            break;
+                        case "8":
+                            HesapKapatEkrani(banka);
+                            break;
+                        case "9":
+                            FaizEkleEkrani(banka);
+                            break;
+                        case "R":
+                            Console.WriteLine(banka.MusteriBakiyeRaporu());
+                            break;
+                        case "0":
+                            Console.WriteLine("Sistemden çıkılıyor. İyi günler!");
+                            devam = false;
+                            break;
+                        default:
+                            Console.WriteLine("Geçersiz seçim! Lütfen menüdeki değerlerden birini girin.");
+                            break;
+                    }
+                }
+                catch (GecersizIslemException ex)
+                {
+                    Console.WriteLine("İşlem Hatası: " + ex.Message);
+                }
+                catch (Exception ex)
+                {
+                    Console.WriteLine("Beklenmeyen Hata: " + ex.Message);
+                }
+
+                if (devam)
+                {
+                    Console.WriteLine();
+                    Console.Write("Menüye dönmek için Enter'a basın...");
+                    Console.ReadLine();
+                }
             }
-            catch (GecersizIslemException ex)
+        }
+
+        // --- 1: Müşteri Ekle ---
+        static void MusteriEkleEkrani(Banka banka)
+        {
+            Console.WriteLine("--- YENİ MÜŞTERİ EKLE ---");
+            Console.Write("Ad Soyad: ");
+            string adSoyad = Console.ReadLine();
+
+            Console.Write("TC Kimlik No (11 hane): ");
+            string tc = Console.ReadLine();
+
+            Musteri yeni = new Musteri(adSoyad, tc);
+            banka.MusteriEkle(yeni);
+
+            Console.WriteLine("Müşteri başarıyla eklendi: " + yeni);
+        }
+
+        // --- 2: Hesap Aç ---
+        static void HesapAcEkrani(Banka banka)
+        {
+            Console.WriteLine("--- YENİ HESAP AÇ ---");
+            if (banka.Musteriler.Count == 0)
             {
-                Console.WriteLine("Boş ad yakalandı -> " + ex.Message);
+                Console.WriteLine("Önce en az bir müşteri eklemelisiniz.");
+                return;
             }
 
-            try
-            {
-                Musteri eksikTc = new Musteri("Mehmet Kaya", "12345");
-            }
-            catch (GecersizIslemException ex)
-            {
-                Console.WriteLine("Eksik TC yakalandı -> " + ex.Message);
-            }
-
-            try
-            {
-                Musteri harfliTc = new Musteri("Mehmet Kaya", "1234567890a");
-            }
-            catch (GecersizIslemException ex)
-            {
-                Console.WriteLine("Harfli TC yakalandı -> " + ex.Message);
-            }
-
-            Musteri musteri1 = new Musteri("Ahmet Yılmaz", "12345678901");
-            Musteri musteri2 = new Musteri("Ayşe Demir", "98765432109");
-            Console.WriteLine("Müşteri 1 (Id 1 olmalı): " + musteri1);
-            Console.WriteLine("Müşteri 2 (Id 2 olmalı): " + musteri2);
-            Console.WriteLine("HesapDurumu enum: " + HesapDurumu.Aktif + " / " + HesapDurumu.Kapali);
+            MusterileriListele(banka);
             Console.WriteLine();
+            int musteriId = TamSayiAl("Hesap açılacak Müşteri ID: ");
 
-            // --- 2) [8. Gün] Banka Müşteri Ekleme ---
-            Console.WriteLine("--- [8. Gün] Banka Müşteri Ekleme Testleri ---");
-            banka.MusteriEkle(musteri1);
-            banka.MusteriEkle(musteri2);
-            Console.WriteLine("Bankadaki müşteri sayısı (2 olmalı): " + banka.Musteriler.Count);
-
-            try
+            Musteri secilenMusteri = null;
+            foreach (Musteri m in banka.Musteriler)
             {
-                banka.MusteriEkle(new Musteri("Başka Biri", "12345678901"));
-            }
-            catch (GecersizIslemException ex)
-            {
-                Console.WriteLine("Mükerrer TC engellendi -> " + ex.Message);
-            }
-            Console.WriteLine();
-
-            // --- 3) [4-8. Gün] Alt Sınıflar, HesapAc ve 3 Hesap Sınırı ---
-            Console.WriteLine("--- [4-8. Gün] Hesap Açma ve 3 Hesap Sınırı ---");
-            VadesizHesap vadesiz = new VadesizHesap("TR0001", musteri1, 1000m, 500m);
-            BirikimHesabi birikim = new BirikimHesabi("TR0002", musteri1, 24m, 1000m);
-            OgrenciHesabi ogrenci = new OgrenciHesabi("TR0003", musteri1, "KMÜ", 3000m);
-            VadesizHesap ayseHesap = new VadesizHesap("TR0004", musteri2, 500m, 2000m);
-
-            banka.HesapAc(vadesiz);
-            banka.HesapAc(birikim);
-            banka.HesapAc(ogrenci);
-            banka.HesapAc(ayseHesap);
-            Console.WriteLine($"Toplam hesap (4 olmalı): {banka.Hesaplar.Count} | Ahmet: {musteri1.Hesaplar.Count} | Ayşe: {musteri2.Hesaplar.Count}");
-
-            try
-            {
-                banka.HesapAc(new VadesizHesap("TR0005", musteri1, 500m, 0m));
-            }
-            catch (GecersizIslemException ex)
-            {
-                Console.WriteLine("4. hesap engellendi -> " + ex.Message);
+                if (m.Id == musteriId)
+                {
+                    secilenMusteri = m;
+                    break;
+                }
             }
 
-            try
+            if (secilenMusteri == null)
             {
-                Musteri kayitsiz = new Musteri("Kayıtsız Kişi", "55566677788");
-                banka.HesapAc(new VadesizHesap("TR0006", kayitsiz, 500m, 100m));
-            }
-            catch (GecersizIslemException ex)
-            {
-                Console.WriteLine("Kayıtsız müşteri hesabı engellendi -> " + ex.Message);
+                throw new GecersizIslemException("Belirtilen ID (" + musteriId + ") ile müşteri bulunamadı.");
             }
 
-            try
-            {
-                banka.HesapAc(new VadesizHesap("TR0001", musteri2, 500m, 100m));
-            }
-            catch (GecersizIslemException ex)
-            {
-                Console.WriteLine("Aynı hesap no engellendi -> " + ex.Message);
-            }
-            Console.WriteLine();
+            Console.Write("Hesap No (örn. TR0004): ");
+            string hesapNo = Console.ReadLine();
 
-            // --- 4) [4-7. Gün] Tek List<Hesap> Üzerinden Çok Biçimli Listeleme ---
-            Console.WriteLine("--- [4-7. Gün] Tüm Hesaplar (List<Hesap>) ---");
+            decimal baslangicBakiye = OndalikSayiAl("Başlangıç Bakiyesi (TL): ");
+
+            Console.WriteLine("Hesap Türü Seçin:");
+            Console.WriteLine("1 - Vadesiz Hesap");
+            Console.WriteLine("2 - Birikim Hesabı");
+            Console.WriteLine("3 - Öğrenci Hesabı");
+            Console.Write("Tür seçimi: ");
+            string tur = Console.ReadLine()?.Trim();
+
+            Hesap yeniHesap;
+
+            if (tur == "1")
+            {
+                decimal ekHesapLimiti = OndalikSayiAl("Ek Hesap Limiti (TL): ");
+                yeniHesap = new VadesizHesap(hesapNo, secilenMusteri, ekHesapLimiti, baslangicBakiye);
+            }
+            else if (tur == "2")
+            {
+                decimal faizOrani = OndalikSayiAl("Yıllık Faiz Oranı (%): ");
+                yeniHesap = new BirikimHesabi(hesapNo, secilenMusteri, faizOrani, baslangicBakiye);
+            }
+            else if (tur == "3")
+            {
+                Console.Write("Okul Adı: ");
+                string okulAdi = Console.ReadLine();
+                yeniHesap = new OgrenciHesabi(hesapNo, secilenMusteri, okulAdi, baslangicBakiye);
+            }
+            else
+            {
+                throw new GecersizIslemException("Geçersiz hesap türü seçtiniz.");
+            }
+
+            banka.HesapAc(yeniHesap);
+            Console.WriteLine("Hesap başarıyla açıldı: " + yeniHesap);
+        }
+
+        // --- 3: Müşterileri Listele ---
+        static void MusterileriListele(Banka banka)
+        {
+            Console.WriteLine("--- KAYITLI MÜŞTERİLER ---");
+            if (banka.Musteriler.Count == 0)
+            {
+                Console.WriteLine("Kayıtlı müşteri bulunmamaktadır.");
+                return;
+            }
+
+            foreach (Musteri m in banka.Musteriler)
+            {
+                Console.WriteLine($"{m} | Hesap Sayısı: {m.Hesaplar.Count}");
+            }
+        }
+
+        // --- 4: Tüm Hesapları Listele ---
+        static void HesaplariListele(Banka banka)
+        {
+            Console.WriteLine("--- TÜM HESAPLAR ---");
+            if (banka.Hesaplar.Count == 0)
+            {
+                Console.WriteLine("Kayıtlı hesap bulunmamaktadır.");
+                return;
+            }
+
             foreach (Hesap h in banka.Hesaplar)
             {
                 Console.WriteLine(h);
             }
+        }
+
+        // --- 5: Hesap Ara ---
+        static void HesapAraEkrani(Banka banka)
+        {
+            Console.WriteLine("--- HESAP ARA ---");
+            Console.Write("Aranacak metin (Ad, TC veya Hesap No): ");
+            string metin = Console.ReadLine();
+
+            List<Hesap> bulunanlar = banka.Ara(metin);
+
+            if (bulunanlar.Count == 0)
+            {
+                Console.WriteLine("Aramanızla eşleşen hesap bulunamadı.");
+                return;
+            }
+
+            Console.WriteLine($"{bulunanlar.Count} hesap bulundu:");
+            foreach (Hesap h in bulunanlar)
+            {
+                Console.WriteLine(h);
+            }
+        }
+
+        // --- 6: Para Yatır ---
+        static void ParaYatirEkrani(Banka banka)
+        {
+            Console.WriteLine("--- PARA YATIR ---");
+            HesaplariListele(banka);
             Console.WriteLine();
 
-            // --- 5) [9. Gün] Banka.Ara Testi ---
-            Console.WriteLine("--- [9. Gün] Banka.Ara Testleri ---");
-            Console.WriteLine($"'yılmaz' araması (3 olmalı): {banka.Ara("yılmaz").Count}");
-            Console.WriteLine($"'tr0002' araması (1 olmalı): {banka.Ara("tr0002").Count}");
-            Console.WriteLine($"'ayşe' araması (1 olmalı): {banka.Ara("ayşe").Count}");
+            int hesapId = TamSayiAl("Para yatırılacak Hesap ID: ");
+            decimal tutar = OndalikSayiAl("Yatırılacak tutar (TL): ");
+
+            banka.ParaYatir(hesapId, tutar);
+            Console.WriteLine("Para yatırma işlemi tamamlandı.");
+        }
+
+        // --- 7: Para Çek ---
+        static void ParaCekEkrani(Banka banka)
+        {
+            Console.WriteLine("--- PARA ÇEK ---");
+            HesaplariListele(banka);
             Console.WriteLine();
 
-            // --- 6) [9. Gün] ParaYatir, ParaCek, FaizEkle ve Limitler ---
-            Console.WriteLine("--- [9. Gün] Banka İşlem ve Limit Testleri ---");
-            banka.ParaCek(vadesiz.Id, 1200m);
-            Console.WriteLine($"Vadesiz 1200 TL çekildi -> Bakiye: {vadesiz.Bakiye:N2} TL | Kalan limit: {vadesiz.CekimLimiti():N2} TL");
-            try
-            {
-                banka.ParaCek(vadesiz.Id, 400m);
-            }
-            catch (GecersizIslemException ex)
-            {
-                Console.WriteLine("Vadesiz limit aşımı yakalandı -> " + ex.Message);
-            }
+            int hesapId = TamSayiAl("Para çekilecek Hesap ID: ");
+            decimal tutar = OndalikSayiAl("Çekilecek tutar (TL): ");
 
-            banka.FaizEkle(birikim.Id);
-            Console.WriteLine($"Birikim aylık faiz eklendi -> Bakiye: {birikim.Bakiye:N2} TL");
-            try
-            {
-                banka.FaizEkle(vadesiz.Id);
-            }
-            catch (GecersizIslemException ex)
-            {
-                Console.WriteLine("Vadesize faiz engellendi -> " + ex.Message);
-            }
+            banka.ParaCek(hesapId, tutar);
+            Console.WriteLine("Para çekme işlemi tamamlandı.");
+        }
 
-            Console.WriteLine($"Öğrenci (3000 TL) çekim limiti: {ogrenci.CekimLimiti():N2} TL");
-            try
-            {
-                banka.ParaCek(ogrenci.Id, 2500m);
-            }
-            catch (GecersizIslemException ex)
-            {
-                Console.WriteLine("Öğrenci 2000 TL sınırı yakalandı -> " + ex.Message);
-            }
-            banka.ParaCek(ogrenci.Id, 1500m);
-            Console.WriteLine($"Öğrenci 1500 TL çekti -> Bakiye: {ogrenci.Bakiye:N2} TL | Yeni limit: {ogrenci.CekimLimiti():N2} TL");
+        // --- 8: Hesap Kapat ---
+        static void HesapKapatEkrani(Banka banka)
+        {
+            Console.WriteLine("--- HESAP KAPAT ---");
+            HesaplariListele(banka);
             Console.WriteLine();
 
-            // --- 7) [9. Gün] Olmayan Hesap ID Testleri ---
-            Console.WriteLine("--- [9. Gün] Olmayan ID Hata Testleri ---");
-            try
-            {
-                banka.ParaYatir(999, 100m);
-            }
-            catch (GecersizIslemException ex)
-            {
-                Console.WriteLine("Olmayan ID ParaYatir -> " + ex.Message);
-            }
+            int hesapId = TamSayiAl("Kapatılacak Hesap ID: ");
+            banka.HesapKapat(hesapId);
+            Console.WriteLine("Hesap başarıyla kapatıldı.");
+        }
 
-            try
-            {
-                banka.ParaCek(999, 50m);
-            }
-            catch (GecersizIslemException ex)
-            {
-                Console.WriteLine("Olmayan ID ParaCek -> " + ex.Message);
-            }
-
-            try
-            {
-                banka.HesapKapat(999);
-            }
-            catch (GecersizIslemException ex)
-            {
-                Console.WriteLine("Olmayan ID HesapKapat -> " + ex.Message);
-            }
+        // --- 9: Faiz Ekle ---
+        static void FaizEkleEkrani(Banka banka)
+        {
+            Console.WriteLine("--- BİRİKİM HESABINA FAİZ EKLE ---");
+            HesaplariListele(banka);
             Console.WriteLine();
 
-            // --- 8) [9. Gün] HesapKapat ve Kapalı Hesap Engeli ---
-            Console.WriteLine("--- [9. Gün] Banka.HesapKapat Testleri ---");
-            try
+            int hesapId = TamSayiAl("Faiz eklenecek Birikim Hesabı ID: ");
+            banka.FaizEkle(hesapId);
+            Console.WriteLine("Aylık faiz başarıyla eklendi.");
+        }
+
+        // --- Güvenli Sayı Okuma Yardımcıları (TryParse) ---
+        static int TamSayiAl(string mesaj)
+        {
+            Console.Write(mesaj);
+            string giris = Console.ReadLine();
+
+            if (!int.TryParse(giris, out int sayi))
             {
-                banka.HesapKapat(vadesiz.Id);
-            }
-            catch (GecersizIslemException ex)
-            {
-                Console.WriteLine("Bakiyeli hesap kapatma engellendi -> " + ex.Message);
+                throw new GecersizIslemException("Geçersiz sayı girişi! Lütfen tam sayı girin.");
             }
 
-            banka.ParaYatir(vadesiz.Id, 700m);
-            banka.HesapKapat(vadesiz.Id);
-            Console.WriteLine("Vadesiz sıfırlandı ve kapatıldı -> Durum: " + vadesiz.Durum);
+            return sayi;
+        }
 
-            try
+        static decimal OndalikSayiAl(string mesaj)
+        {
+            Console.Write(mesaj);
+            string giris = Console.ReadLine();
+
+            if (!decimal.TryParse(giris, out decimal sayi))
             {
-                banka.ParaYatir(vadesiz.Id, 50m);
+                throw new GecersizIslemException("Geçersiz tutar girişi! Lütfen sayısal bir değer girin.");
             }
-            catch (GecersizIslemException ex)
-            {
-                Console.WriteLine("Kapalı hesaba yatırma engellendi -> " + ex.Message);
-            }
-            Console.WriteLine();
 
-            // --- 9) [10. Gün] Müşteri Bakiye ve Toplam Mevduat Raporu ---
-            Console.WriteLine(banka.MusteriBakiyeRaporu());
+            return sayi;
+        }
 
-            Console.WriteLine();
-            Console.WriteLine("=== 1 - 10. GÜN TÜM TESTLER TAMAMLANDI ===");
-            Console.ReadLine();
+        static void OrnekVerileriYukle(Banka banka)
+        {
+            Musteri m1 = new Musteri("Ahmet Yılmaz", "12345678901");
+            Musteri m2 = new Musteri("Ayşe Demir", "98765432109");
+
+            banka.MusteriEkle(m1);
+            banka.MusteriEkle(m2);
+
+            banka.HesapAc(new VadesizHesap("TR0001", m1, 1000m, 2500m));
+            banka.HesapAc(new BirikimHesabi("TR0002", m1, 24m, 5000m));
+            banka.HesapAc(new OgrenciHesabi("TR0003", m2, "Karamanoğlu Mehmetbey Üniversitesi", 1500m));
         }
     }
 }
