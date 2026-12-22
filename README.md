@@ -1,32 +1,36 @@
-# Banka ve Hesap Yönetim Sistemi
+# Banka ve Hesap Yönetim Sistemi (C# Console Application)
 
-C# Nesne Yönelimli Programlama dönem ödevi kapsamında geliştirilen konsol uygulamasıdır.
+**Öğrenci:** Ömer Rıza  
+**Öğrenci No:** 251109028 
+**Bölüm:** Yazılım Geliştirme (Karamanoğlu Mehmetbey Üniversitesi)  
 
-## Seçilen Konu
-**Ödev 3: Banka ve Hesap Yönetim Sistemi** — Müşterilerin ve farklı hesap türlerinin (Vadesiz, Birikim, Öğrenci) yönetildiği, para yatırma/çekme işlemlerinin ve müşteri bazlı toplam bakiye raporunun sunulduğu konsol uygulaması.
+## Proje Hakkında
+Nesne yönelimli programlama (OOP) ilkelerine uygun olarak geliştirilmiş, C# konsol tabanlı banka ve hesap yönetim uygulamasıdır.
 
-## Öğrenci Bilgileri
-- **Ad Soyad:** Ömer Rıza Üçüncü
-- **Öğrenci No:**251109028
-- **GitHub Kullanıcı Adı:** `OmerRızaUcuncu`
-- **Üniversite / Bölüm:** Karamanoğlu Mehmetbey Üniversitesi — Yazılım Geliştirme
+## Sınıf ve Dosya Yapısı
+- **`Arayuzler/IAranabilir.cs`**: Müşteri adı, TC veya hesap numarasına göre arama sözleşmesi.
+- **`Hatalar/GecersizIslemException.cs`**: İş kuralı ihlallerinde fırlatılan özel istisna sınıfı.
+- **`Modeller/HesapDurumu.cs`**: Hesap durumlarını tutan `enum` (`Aktif`, `Kapali`).
+- **`Modeller/Musteri.cs`**: Otomatik ID atamalı, TC doğrulamalı müşteri sınıfı (en fazla 3 hesap).
+- **`Modeller/Hesap.cs`**: Soyut (`abstract`) temel hesap sınıfı (`private set` bakiye, `ParaYatir`, `ParaCek`, `Kapat`).
+- **`Modeller/VadesizHesap.cs`**: Ek hesap limitli vadesiz hesap.
+- **`Modeller/BirikimHesabi.cs`**: Yıllık faiz oranlı ve `FaizEkle()` destekli birikim hesabı.
+- **`Modeller/OgrenciHesabi.cs`**: Günlük/tek seferlik 2.000 TL çekim limitli öğrenci hesabı.
+- **`Servisler/Banka.cs`**: Müşteri/hesap yönetimi, arama, para yatırma/çekme, kapatma, faiz ve `MusteriBakiyeRaporu()` işlemleri.
+- **`Program.cs`**: Etkileşimli `0–9` ve `R` konsol menüsü ve açılışta otomatik örnek kayıtlar.
 
-## Çalıştırma Adımları
-1. Bu depoyu bilgisayarınıza indirin veya Visual Studio üzerinden klonlayın.
-2. `BankaHesapYonetimSistemi.csproj` dosyasını Visual Studio ile açın.
-3. Üst menüden **Hata Ayıklama > Hata Ayıklamadan Başlat** (`Ctrl + F5`) seçeneğiyle konsol uygulamasını çalıştırın.
+## Çalıştırma
+Visual Studio'da projeyi açıp **`Ctrl + F5`** tuşlarına basarak konsol uygulamasını başlatabilirsiniz. Program açıldığında örnek 2 müşteri ve 3 farklı hesap türü otomatik olarak yüklenir.
 
-Gereksinim: .NET 8.0 veya üzeri.
-
-## Sınıf Yapısı
-- **`IAranabilir` (`Arayuzler/`):** `bool Eslesir(string metin)` metodunu tanımlayan arama arayüzü.
-- **`GecersizIslemException` (`Hatalar/`):** İş kuralı ihlallerinde fırlatılan özel hata sınıfı.
-- **`HesapDurumu` (`Modeller/`):** `Aktif` ve `Kapali` durumlarını tutan enum *(planlandı)*.
-- **`Musteri` (`Modeller/`):** Müşteri bilgilerini ve hesap listesini tutan sınıf *(planlandı)*.
-- **`Hesap` (`Modeller/`):** Tüm hesap türlerinin türediği soyut temel sınıf *(planlandı)*.
-- **`VadesizHesap`, `BirikimHesabi`, `OgrenciHesabi` (`Modeller/`):** Hesap alt sınıfları *(planlandı)*.
-- **`Banka` (`Servisler/`):** Müşteri, hesap, işlem ve rapor kurallarını yöneten sınıf *(planlandı)*.
-- **`Program.cs`:** Konsol menüsü ve kullanıcı etkileşimi *(güncellenecek)*.
-
-## Görev Dağılımı
-- **Ömer Rıza Üçüncü:** Arayüz, özel hata sınıfı, model sınıfları, banka servis katmanı, konsol menüsü ve dokümantasyon.
+## Menü Özeti
+- `1` Müşteri Ekle
+- `2` Hesap Aç
+- `3` Müşterileri Listele
+- `4` Tüm Hesapları Listele
+- `5` Hesap Ara (Ad, TC veya Hesap No)
+- `6` Para Yatır
+- `7` Para Çek
+- `8` Hesap Kapat
+- `9` Birikim Hesabına Faiz Ekle
+- `R` Müşteri Bakiye Raporu
+- `0` Çıkış
